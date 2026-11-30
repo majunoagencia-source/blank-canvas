@@ -1,3 +1,4 @@
+import { useAuthForm } from "@/components/criarte/useAuthForm";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthCard, SupabasePending } from "@/components/criarte/AppShell";
@@ -14,23 +15,78 @@ export const Route = createFileRoute("/cadastro")({
 
 function Page() {
   const [f, setF] = useState({ name: "", email: "", password: "" });
-  const [msg, setMsg] = useState<string | null>(null);
+  const { busy, msg, setMsg, submit } = useAuthForm();
   return (
     <AuthCard title="Criar conta">
       {!isSupabaseConfigured && <SupabasePending />}
-      <form className="mt-4 space-y-4" onSubmit={async (e) => {
-        e.preventDefault();
-        const sb = getSupabase(); if (!sb) return;
-        const { error } = await sb.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo: window.location.origin + "/perfil", data: { full_name: f.name } } });
-        setMsg(error ? "Não foi possível criar a conta. Verifique os dados." : "Confira seu e-mail para confirmar a conta.");
-      }}>
-        <div><Label htmlFor="n">Nome</Label><Input id="n" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-        <div><Label htmlFor="e">E-mail</Label><Input id="e" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-        <div><Label htmlFor="p">Senha</Label><Input id="p" type="password" minLength={8} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
-        {msg && <p className="text-sm">{msg}</p>}
-        <Button type="submit" className="w-full" disabled={!isSupabaseConfigured}>Criar conta</Button>
+      <form
+        className="mt-4 space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await submit(async () => {
+            const sb = getSupabase();
+            if (!sb) throw new Error("Supabase indisponível");
+            const { error } = await sb.auth.signUp({
+              email: f.email.trim(),
+              password: f.password,
+              options: {
+                emailRedirectTo: window.location.origin + "/perfil",
+                data: { full_name: f.name.trim() },
+              },
+            });
+            setMsg({
+              ok: !error,
+              text: error
+                ? "Não foi possível criar a conta. Verifique os dados e tente novamente."
+                : "Confira seu e-mail para confirmar a conta.",
+            });
+          });
+        }}
+      >
+        <div>
+          <Label htmlFor="n">Nome</Label>
+          <Input
+            id="n"
+            required
+            value={f.name}
+            onChange={(e) => setF({ ...f, name: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="e">E-mail</Label>
+          <Input
+            id="e"
+            type="email"
+            autoComplete="email"
+            required
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="p">Senha</Label>
+          <Input
+            id="p"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+            value={f.password}
+            onChange={(e) => setF({ ...f, password: e.target.value })}
+          />
+        </div>
+        {msg && (
+          <p role="status" className={msg.ok ? "text-sm" : "text-sm text-destructive"}>
+            {msg.text}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={!isSupabaseConfigured || busy}>
+          Criar conta
+        </Button>
       </form>
-      <Link to="/entrar" className="mt-4 block text-sm text-primary">Já tenho conta</Link>
+      <Link to="/entrar" className="mt-4 block text-sm text-primary">
+        Já tenho conta
+      </Link>
     </AuthCard>
   );
 }
