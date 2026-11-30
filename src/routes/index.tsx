@@ -37,6 +37,7 @@ function Dashboard() {
         <p className="mt-2 max-w-xl text-muted-foreground">
           Escolha uma ferramenta e transforme seu trabalho artesanal em vendas hoje.
         </p>
+        <Link to="/vender-hoje" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground">Preciso vender hoje <ArrowRight className="size-4" /></Link>
       </section>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -67,6 +68,7 @@ function Dashboard() {
         </div>
       </div>
 
+      {user && <Link to="/perfil" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary-deep">Meus conteúdos salvos <ArrowRight className="size-4" /></Link>}
       <h2 className="mt-10 font-display text-2xl font-semibold text-primary-deep">Suas ferramentas</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((t) => (
