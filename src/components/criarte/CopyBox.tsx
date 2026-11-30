@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { getSupabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-export function CopyBox({ text, onCopy }: { text: string; onCopy?: () => void }) {
+export function CopyBox({ text, onCopy, tool = "Texto comercial" }: { text: string; onCopy?: () => void; tool?: string }) {
+  const { user } = useAuth();
+  const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState<{ source: string; value: string } | null>(null);
   const value = draft?.source === text ? draft.value : text;
   return (
@@ -15,8 +19,21 @@ export function CopyBox({ text, onCopy }: { text: string; onCopy?: () => void })
           catch { toast.error("Não foi possível copiar. Selecione o texto e copie manualmente."); }
         }}>Copiar texto</Button>
         <Button variant="outline" disabled={!value.trim()} onClick={() => window.open("https://wa.me/?text=" + encodeURIComponent(value), "_blank", "noopener,noreferrer")}>Abrir WhatsApp</Button>
+        <Button variant="outline" disabled={!user || saving || !value.trim()} onClick={async () => {
+          if (!user || saving) return;
+          const sb = getSupabase();
+          if (!sb) return;
+          setSaving(true);
+          try {
+            const { error } = await sb.from("saved_contents").insert({ user_id: user.id, tool, title: value.trim().slice(0, 80), content: value });
+            if (error) throw error;
+            toast.success("Conteúdo salvo na sua conta!");
+          } catch { toast.error("Não foi possível salvar o conteúdo."); }
+          finally { setSaving(false); }
+        }}>{saving ? "Salvando..." : "Salvar na conta"}</Button>
         <Button variant="ghost" onClick={() => setDraft(null)} disabled={value === text}>Restaurar modelo</Button>
       </div>
+      {!user && <p className="text-xs text-muted-foreground">Entre na sua conta para salvar seus textos.</p>}
     </div>
   );
 }
