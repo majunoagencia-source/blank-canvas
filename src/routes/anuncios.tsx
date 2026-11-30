@@ -1,3 +1,4 @@
+import { CommercialAI } from "@/components/criarte/CommercialAI";
 import { ProductPicker } from "@/components/criarte/ProductPicker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -43,13 +44,13 @@ function Page() {
           }))
         }
       />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-2xl border bg-card p-5">
           <Tabs
             value={f.channel}
             onValueChange={(v) => setF({ ...f, channel: v as AdInput["channel"] })}
           >
-            <TabsList>
+            <TabsList className="h-auto w-full flex-wrap">
               <TabsTrigger value="instagram">Instagram</TabsTrigger>
               <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
               <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
@@ -98,6 +99,7 @@ function Page() {
           onCopy={() => logActivity("Anúncio", f.product || "anúncio")}
         />
       </div>
+      <CommercialAI tool="anuncio" input={f} />
     </AppShell>
   );
 }

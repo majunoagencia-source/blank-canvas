@@ -1,5 +1,5 @@
 import { useAuthForm } from "@/components/criarte/useAuthForm";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthCard, SupabasePending } from "@/components/criarte/AppShell";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,9 @@ export const Route = createFileRoute("/cadastro")({
 });
 
 function Page() {
+  const nav = useNavigate();
   const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const { busy, msg, setMsg, submit } = useAuthForm();
   return (
     <AuthCard title="Criar conta">
@@ -26,7 +28,7 @@ function Page() {
           await submit(async () => {
             const sb = getSupabase();
             if (!sb) throw new Error("Supabase indisponível");
-            const { error } = await sb.auth.signUp({
+            const { data, error } = await sb.auth.signUp({
               email: f.email.trim(),
               password: f.password,
               options: {
@@ -34,6 +36,11 @@ function Page() {
                 data: { full_name: f.name.trim() },
               },
             });
+            if (!error && data.session) {
+              await nav({ to: "/perfil" });
+              return;
+            }
+            if (!error) setRegisteredEmail(f.email.trim());
             setMsg({
               ok: !error,
               text: error
@@ -47,6 +54,8 @@ function Page() {
           <Label htmlFor="n">Nome</Label>
           <Input
             id="n"
+            maxLength={120}
+            autoComplete="name"
             required
             value={f.name}
             onChange={(e) => setF({ ...f, name: e.target.value })}
@@ -84,6 +93,32 @@ function Page() {
           Criar conta
         </Button>
       </form>
+      {registeredEmail && (
+        <Button
+          className="mt-4 w-full"
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            void submit(async () => {
+              const sb = getSupabase();
+              if (!sb) throw new Error("Supabase indisponível");
+              const { error } = await sb.auth.resend({
+                type: "signup",
+                email: registeredEmail,
+                options: { emailRedirectTo: window.location.origin + "/perfil" },
+              });
+              setMsg({
+                ok: !error,
+                text: error
+                  ? "Não foi possível reenviar agora. Aguarde um minuto e tente novamente."
+                  : "Se a conta precisar de confirmação, você receberá um novo e-mail.",
+              });
+            });
+          }}
+        >
+          Reenviar confirmação por e-mail
+        </Button>
+      )}
       <Link to="/entrar" className="mt-4 block text-sm text-primary">
         Já tenho conta
       </Link>

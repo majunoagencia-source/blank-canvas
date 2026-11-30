@@ -1,3 +1,4 @@
+import { BusinessProfile } from "@/components/criarte/BusinessProfile";
 import { ProductCatalog } from "@/components/criarte/ProductCatalog";
 import { SavedLibrary } from "@/components/criarte/SavedLibrary";
 import { useAuthForm } from "@/components/criarte/useAuthForm";
@@ -57,10 +58,18 @@ function Page() {
           onSubmit={async (e) => {
             e.preventDefault();
             await submit(async () => {
-              const { error } = await getSupabase()!
+              const { data, error } = await getSupabase()!
                 .from("profiles")
-                .upsert({ id: user.id, ...f, onboarded: true });
-              if (error) toast.error("Não foi possível salvar o perfil.");
+                .upsert({
+                  id: user.id,
+                  full_name: f.full_name.trim(),
+                  business_name: f.business_name.trim(),
+                  segment: f.segment.trim(),
+                  city: f.city.trim(),
+                  onboarded: true,
+                })
+                .select("id");
+              if (error || !data?.length) toast.error("Não foi possível salvar o perfil.");
               else {
                 toast.success("Perfil salvo!");
                 await refreshProfile();
@@ -78,6 +87,9 @@ function Page() {
             <Label htmlFor="n">Seu nome</Label>
             <Input
               id="n"
+              required
+              maxLength={120}
+              autoComplete="name"
               value={f.full_name}
               onChange={(e) => setF({ ...f, full_name: e.target.value })}
             />
@@ -86,6 +98,9 @@ function Page() {
             <Label htmlFor="b">Nome do negócio</Label>
             <Input
               id="b"
+              required
+              maxLength={160}
+              autoComplete="organization"
               value={f.business_name}
               onChange={(e) => setF({ ...f, business_name: e.target.value })}
             />
@@ -94,6 +109,7 @@ function Page() {
             <Label htmlFor="s">Segmento</Label>
             <Input
               id="s"
+              maxLength={120}
               placeholder="Artesanato, confeitaria, papelaria…"
               value={f.segment}
               onChange={(e) => setF({ ...f, segment: e.target.value })}
@@ -101,7 +117,13 @@ function Page() {
           </div>
           <div>
             <Label htmlFor="c">Cidade</Label>
-            <Input id="c" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
+            <Input
+              id="c"
+              maxLength={120}
+              autoComplete="address-level2"
+              value={f.city}
+              onChange={(e) => setF({ ...f, city: e.target.value })}
+            />
           </div>
           <div className="flex gap-2">
             <Button type="submit" disabled={busy}>
@@ -119,6 +141,7 @@ function Page() {
           </div>
         </form>
       )}
+      {user && <BusinessProfile key={user.id} userId={user.id} />}
       {user && <ProductCatalog key={user.id} userId={user.id} />}
       <AccountOverview />
       {user && <SavedLibrary key={user.id} userId={user.id} />}

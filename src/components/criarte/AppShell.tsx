@@ -1,3 +1,4 @@
+import { isAdmin } from "../../../supabase/functions/_shared/domain";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Home, UserRound } from "lucide-react";
@@ -9,9 +10,13 @@ const NAV = [{ to: "/" as const, short: "Início", title: "Início", icon: Home 
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2">
-      <span className="grid size-9 place-items-center rounded-full bg-primary font-display text-xl font-semibold text-primary-foreground">C</span>
+      <span className="grid size-9 place-items-center rounded-full bg-primary font-display text-xl font-semibold text-primary-foreground">
+        C
+      </span>
       <span className="leading-tight">
-        <span className="block font-display text-xl font-semibold text-primary-deep">Criarte Vendas</span>
+        <span className="block font-display text-xl font-semibold text-primary-deep">
+          Criarte Vendas
+        </span>
         <span className="block text-[11px] text-muted-foreground">Menos dúvidas. Mais vendas.</span>
       </span>
     </Link>
@@ -31,12 +36,22 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={n.to}
               activeOptions={{ exact: true }}
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
-              activeProps={{ className: "bg-sidebar-accent font-medium text-sidebar-accent-foreground" }}
+              activeProps={{
+                className: "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+              }}
             >
               <n.icon className="size-4 shrink-0" />
               {n.title}
             </Link>
           ))}
+          {user && isAdmin(user) && (
+            <Link
+              to="/administracao"
+              className="rounded-lg px-3 py-2 text-sm hover:bg-sidebar-accent"
+            >
+              Administração
+            </Link>
+          )}
         </nav>
         <Link
           to={user ? "/perfil" : "/entrar"}
@@ -49,16 +64,43 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="flex items-center justify-between border-b bg-card px-4 py-3 md:hidden">
         <Logo />
-        <Link to={user ? "/perfil" : "/entrar"} aria-label={user ? "Meu perfil" : "Entrar"} className="rounded-full p-2 hover:bg-secondary">
+        <Link
+          to={user ? "/perfil" : "/entrar"}
+          aria-label={user ? "Meu perfil" : "Entrar"}
+          className="rounded-full p-2 hover:bg-secondary"
+        >
           <UserRound className="size-5 text-primary-deep" />
         </Link>
       </header>
 
-      <main className="px-4 pb-28 pt-6 md:ml-64 md:px-10 md:pb-12 md:pt-10">
-        <div className="mx-auto max-w-5xl">{children}</div>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3"
+      >
+        Pular para o conteúdo
+      </a>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="px-4 pb-28 pt-6 md:ml-64 md:px-10 md:pb-12 md:pt-10"
+      >
+        <div className="mx-auto max-w-5xl">
+          {user && isAdmin(user) && (
+            <Link
+              to="/administracao"
+              className="mb-4 inline-block text-sm text-primary underline md:hidden"
+            >
+              Administração
+            </Link>
+          )}
+          {children}
+        </div>
       </main>
 
-      <nav aria-label="Menu inferior" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t bg-card md:hidden">
+      <nav
+        aria-label="Menu inferior"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
         {NAV.map((n) => (
           <Link
             key={n.to}
@@ -99,8 +141,12 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
 
 export function SupabasePending() {
   return (
-    <div role="status" className="rounded-xl border border-dashed border-primary/40 bg-secondary p-4 text-sm text-secondary-foreground">
-      A conta ainda não está conectada. O acesso fica disponível assim que o Supabase do projeto for configurado.
+    <div
+      role="status"
+      className="rounded-xl border border-dashed border-primary/40 bg-secondary p-4 text-sm text-secondary-foreground"
+    >
+      A conta ainda não está conectada. O acesso fica disponível assim que o Supabase do projeto for
+      configurado.
     </div>
   );
 }

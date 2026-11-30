@@ -1,3 +1,4 @@
+import { CommercialAI } from "@/components/criarte/CommercialAI";
 import { ProductPicker } from "@/components/criarte/ProductPicker";
 import { CopyBox } from "@/components/criarte/CopyBox";
 import { createFileRoute } from "@tanstack/react-router";
@@ -44,7 +45,7 @@ function Page() {
           setDone([]);
         }}
       />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <form
           className="space-y-4 rounded-2xl border bg-card p-5"
           onSubmit={(e) => {
@@ -64,6 +65,8 @@ function Page() {
             <Label htmlFor="p">Produto</Label>
             <Input
               id="p"
+              required
+              maxLength={120}
               value={f.product}
               onChange={(e) => setF({ ...f, product: e.target.value })}
               placeholder="Ex.: caixa de brigadeiros"
@@ -74,6 +77,8 @@ function Page() {
               <Label htmlFor="s">Estoque</Label>
               <Input
                 id="s"
+                required
+                step="1"
                 type="number"
                 min={0}
                 value={f.stock}
@@ -84,6 +89,7 @@ function Page() {
               <Label htmlFor="pr">Preço (R$)</Label>
               <Input
                 id="pr"
+                required
                 type="number"
                 min={0}
                 step="0.01"
@@ -156,6 +162,10 @@ function Page() {
           </section>
         )}
       </div>
+      <CommercialAI
+        tool="vender-hoje"
+        input={{ ...f, price: Number(f.price), stock: Number(f.stock) }}
+      />
     </AppShell>
   );
 }

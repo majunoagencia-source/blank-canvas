@@ -1,47 +1,40 @@
 # Estado técnico — Criarte Vendas
 
-Verificação em 30/11/2026. Repositório oficial: majunoagencia-source/blank-canvas, branch main.
+Atualizado em 30/11/2026. Repositório oficial majunoagencia-source/blank-canvas, main.
 
-## Implementado nesta etapa
+## Implementado
 
-- Formulários de autenticação com bloqueio de envios duplicados, tratamento de falhas de rede, mensagens acessíveis e preenchimento automático adequado.
-- Recuperação sem confirmação falsa de envio quando o Supabase retorna erro; nova senha exige sessão e confirmação coincidente.
-- Respostas atrasadas de perfil não restauram dados após sair ou trocar de usuário; estado é limpo na troca de sessão.
-- Atividades locais isoladas por usuário e visitante, com validação do armazenamento e tolerância a armazenamento indisponível. O histórico antigo sem proprietário não é importado para uma conta.
-- Consulta das tabelas plans, subscriptions, credit_transactions e generations no perfil, com filtros por usuário, limites, erros e nova tentativa. Os dados são consultados sob as políticas RLS existentes.
-- Plano de vendas e resumo de promoção podem ser editados, copiados e salvos na conta pelo componente existente.
-- Fotos: validação de formato/tamanho, tratamento de erro de decodificação, liberação de URLs temporárias e descarte de carregamentos obsoletos.
+- Cadastro/login/recuperação com falhas tratadas, bloqueio de envios repetidos, reenvio de confirmação e criação idempotente de perfil básico sem campos de créditos ou privilégios.
+- Isolamento de sessões, descarte de respostas de perfil obsoletas e atividades locais por usuário.
+- Perfil comercial na tabela business_profiles e catálogo editável de produtos, integrado a anúncios, mensagens, planos de vendas e promoções.
+- Biblioteca de conteúdos com edição persistida, busca na página, paginação, exclusão confirmada e nova tentativa.
+- Fotos com edição local, validação e limites de tamanho; salvamento explícito em bucket privado com galeria paginada e prévias temporárias por conta.
+- Cálculo de promoção em centavos, preço mínimo arredondado para cima, validação de entradas não finitas e limites de cálculo seguro.
+- Consulta de planos/assinaturas, extrato de créditos e histórico de gerações com seus estados.
+- Créditos transacionais no Supabase, idempotência de débito/reembolso/concessão administrativa, rate limit e expiração com cron.
+- Função commercial-api implantada e autenticada para geração e administração. A IA permanece indisponível enquanto faltarem os Secrets exigidos; não há retorno simulado.
+- Painel administrativo com autorização no servidor, consulta de contas/saldos/assinaturas, edição dos planos existentes e concessão auditada de créditos.
+- Ajustes de responsividade, áreas seguras no celular, acesso por teclado, textos de erro em português e chamadas comerciais adaptadas ao canal.
 
-## Banco observado
+As 11 tabelas originais foram preservadas com RLS. As alterações adicionaram colunas, índices e funções; não removeram tabelas nem dados de usuários. O proprietário autorizou uso direto do Supabase, sem acionar o agente Lovable, e o deploy com o envio limitado à IA descrito em backend-operations.md.
 
-As 11 tabelas informadas existem com RLS habilitado. Políticas das tabelas pessoais filtram auth.uid() pelo proprietário, incluindo WITH CHECK nas escritas. Clientes autenticados têm apenas leitura em generations, subscriptions, credit_transactions e usage_logs. Créditos de profiles não possuem concessão de escrita ao cliente. Não foram feitas mudanças de schema ou escritas em dados de usuários.
+## Verificado
 
-O advisor de segurança retornou somente o aviso informativo de app_settings com RLS sem política. Essa tabela permanece fechada ao cliente. Não adicionar política pública para apenas silenciar o aviso.
+- 56 testes Vitest, TypeScript e build Vite/Nitro.
+- ESLint global sem erros; sete avisos de Fast Refresh em módulos que já exportam componentes e utilitários.
+- Testes SQL reais com rollback, isolamento por proprietário e bloqueio de escrita de créditos pelo navegador.
+- Endpoint publicado: disponibilidade 200, acesso sem token 401, origem não permitida 403.
+- Job de expiração executado com sucesso.
+- Inspeção visual e interação no navegador: anúncios e promoções em desktop e largura de celular (390 px), incluindo alerta de desconto abaixo da margem. A prévia local exigiu execução fora do isolamento de rede.
 
-Os três planos existentes estão desabilitados, sem preço ou franquia configurados. Nenhuma Edge Function está implantada no projeto externo. Assim, não existe ainda serviço real de IA, débito transacional, checkout ou administração privilegiada para o frontend chamar.
+## Dependências reais restantes
 
-## Impedimentos e trabalho restante
+1. IA: o endpoint informou aiConfigured=false; faltam os Secrets do gateway e o ID de um modelo habilitado. A listagem de modelos no conector foi negada com FORBIDDEN. Não foram criados nem expostos segredos.
+2. Administração: ainda não há usuários cadastrados no projeto externo nem conta indicada para receber o papel de administrador. Nenhum usuário foi promovido por inferência.
+3. Cobrança: definir preços/franquias e processador de pagamento; implementar/validar checkout, webhooks, renovação e cancelamento com as credenciais correspondentes. Os planos existentes seguem desabilitados e não há pagamento simulado.
+4. Teste de e-mail: validar entrega, confirmação, recuperação, URLs permitidas e expiração em conta controlada.
+5. Teste real de upload/download: o bucket privado e as políticas já foram implantados e testados em SQL; o fluxo Storage HTTP ainda precisa de uma conta real para validação completa.
 
-O Lovable retornou out_of_credits e recusou send_message. Isso bloqueia apenas a execução do agente Lovable, não o desenvolvimento local nem os commits GitHub. Por orientação do usuário, continuar implementando e validando pelo repositório, sincronizando a main sem acionar o agente Lovable. O AGENTS.md mantém restrições específicas sobre alterações de schema e segredos. Nenhum segredo foi solicitado em chat ou incluído no código.
+O desenvolvimento segue por commits GitHub sincronizados ao Lovable. Não houve novo deploy do frontend de produção. A função Supabase foi publicada separadamente com autorização específica.
 
-Ainda faltam: serviço autenticado de IA pelo gateway Lovable, débito/reserva/reembolso atômico e idempotente de créditos, gravação de gerações e uso no servidor, checkout e webhooks verificados, configuração real de preços, autorização administrativa no servidor e painel correspondente. Não conceder ao navegador escrita de créditos/assinaturas nem usar user_metadata para autorização. Não habilitar Lovable Cloud para substituir o Supabase externo.
-
-Autenticação por e-mail ainda precisa de teste ponta a ponta em conta controlada, incluindo entrega de e-mail, URLs permitidas e expiração do link. Não foram criadas contas de teste no banco real. A edição de fotos segue local; image_projects não armazena imagens sem um bucket privado e suas políticas definidos.
-
-## Validação
-
-- Instalação com o bun.lock existente, sem atualizar dependências.
-- Testes Vitest e checagem TypeScript.
-- Build Vite/Nitro para cliente e servidor.
-- ESLint dos arquivos alterados: sem erros. O lint global existente acusa formatação em arquivos fora desta etapa (incluindo CRLF no Windows); verificação sem prettier/prettier não encontrou erros semânticos.
-- Testes adicionais cobrem resposta de perfil após logout, falha de verificação da sessão, isolamento de atividades e armazenamento indisponível/corrompido.
-
-Não foi feito novo deploy de produção. Verificar sincronização/preview do Lovable após o push; o workspace sem créditos pode impedir reconstrução da prévia.
-
-## Continuação pelo GitHub
-
-- Biblioteca de conteúdos extraída em componente isolado por conta, com edição persistida, busca na página, paginação de 20 itens e nova tentativa de carregamento. Escritas verificam se uma linha foi realmente afetada antes de indicar sucesso.
-- Cadastro e edição de produtos na tabela products existente, sem migração. Campos opcionais desconhecidos permanecem nulos; valores inválidos ou fora do limite do banco são rejeitados.
-- Seletor de produtos integra nome, descrição, preço, custo e estoque às quatro ferramentas de texto/cálculo. Fotos continuam no aparelho.
-- Promoções não tratam campo vazio como custo zero.
-- Testes adicionados para validação numérica de produtos, paginação e falha de atualização sem linhas afetadas.
+O catálogo de plugins contém Stripe disponível, mas não instalado/conectado. Foi apresentada a opção de conexão; nenhum processador foi instalado, habilitado ou cobrado automaticamente.

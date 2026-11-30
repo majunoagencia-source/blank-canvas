@@ -11,7 +11,14 @@ type Plan = {
 };
 type Subscription = { id: string; plan_id: string | null; status: string; created_at: string };
 type Transaction = { id: string; amount: number; reason: string; created_at: string };
-type Generation = { id: string; tool: string; output: unknown; created_at: string };
+type Generation = {
+  id: string;
+  tool: string;
+  output: unknown;
+  created_at: string;
+  status: string;
+  credit_cost: number;
+};
 type AccountData = {
   plans: Plan[];
   subscriptions: Subscription[];
@@ -67,7 +74,7 @@ export function AccountOverview() {
             .limit(50),
           sb
             .from("generations")
-            .select("id,tool,output,created_at")
+            .select("id,tool,output,created_at,status,credit_cost")
             .eq("user_id", owner)
             .order("created_at", { ascending: false })
             .limit(50),
@@ -181,12 +188,21 @@ export function AccountOverview() {
             data.generations.map((item) => (
               <details key={item.id} className="rounded-xl border p-3">
                 <summary className="cursor-pointer text-sm">
-                  {item.tool} · {new Date(item.created_at).toLocaleString("pt-BR")}
+                  {item.tool} · {new Date(item.created_at).toLocaleString("pt-BR")} ·{" "}
+                  {item.status === "pending"
+                    ? "Em processamento"
+                    : item.status === "failed"
+                      ? "Falhou · créditos devolvidos"
+                      : "Concluída"}
                 </summary>
                 <pre className="mt-3 whitespace-pre-wrap break-words text-sm">
                   {typeof item.output === "string"
                     ? item.output
-                    : JSON.stringify(item.output, null, 2)}
+                    : item.output && typeof item.output === "object" && "text" in item.output
+                      ? String(item.output.text)
+                      : item.output
+                        ? JSON.stringify(item.output, null, 2)
+                        : "Nenhum texto gerado."}
                 </pre>
               </details>
             ))

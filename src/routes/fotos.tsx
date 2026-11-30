@@ -1,3 +1,6 @@
+import { ImageGallery } from "@/components/criarte/ImageGallery";
+import { saveImageProject } from "@/lib/images";
+import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +26,10 @@ type Adj = {
 const DEFAULT: Adj = { brightness: 100, contrast: 100, saturate: 100, warmth: 0, square: false };
 
 function Page() {
+  const { user } = useAuth();
+  const [saving, setSaving] = useState(false),
+    [galleryVersion, setGalleryVersion] = useState(0);
+  const savePending = useRef(false);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [name, setName] = useState("foto");
   const [a, setA] = useState<Adj>(DEFAULT);
@@ -33,6 +40,12 @@ function Page() {
     },
     [],
   );
+  useEffect(() => {
+    ++uploadVersion.current;
+    setImg(null);
+    setName("foto");
+    setA(DEFAULT);
+  }, [user?.id]);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -104,7 +117,7 @@ function Page() {
     <AppShell>
       <PageTitle
         title="Estúdio de fotos"
-        desc="A edição acontece no seu aparelho: a foto não é enviada para nenhum lugar."
+        desc="A edição acontece no seu aparelho. A imagem só é enviada ao clicar em Salvar na conta."
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="grid min-h-72 place-items-center overflow-hidden rounded-2xl border bg-muted p-3">
@@ -174,8 +187,55 @@ function Page() {
               Baixar foto
             </Button>
           </div>
+          {user && (
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={!img || saving}
+              onClick={async () => {
+                if (savePending.current || !canvas.current) return;
+                savePending.current = true;
+                setSaving(true);
+                try {
+                  const blob = await new Promise<Blob>((resolve, reject) =>
+                    canvas.current!.toBlob(
+                      (value) =>
+                        value ? resolve(value) : reject(new Error("Exportação indisponível")),
+                      "image/jpeg",
+                      0.92,
+                    ),
+                  );
+                  await saveImageProject(user.id, blob, { name, adjustments: a });
+                  setGalleryVersion((value) => value + 1);
+                  toast.success("Foto salva na sua conta!");
+                } catch {
+                  toast.error(
+                    "Não foi possível salvar a foto. Sua edição continua disponível para baixar.",
+                  );
+                } finally {
+                  savePending.current = false;
+                  setSaving(false);
+                }
+              }}
+            >
+              {saving ? "Salvando foto..." : "Salvar na conta"}
+            </Button>
+          )}
+          {!user && (
+            <p className="text-xs text-muted-foreground">
+              Entre para salvar fotos na sua conta. Você pode editar e baixar sem entrar.
+            </p>
+          )}
         </div>
       </div>
+      {user && (
+        <ImageGallery
+          key={user.id}
+          userId={user.id}
+          refresh={galleryVersion}
+          onOpen={(blob, label) => onFile(new File([blob], label + ".jpg", { type: "image/jpeg" }))}
+        />
+      )}
     </AppShell>
   );
 }

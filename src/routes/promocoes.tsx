@@ -61,8 +61,8 @@ function Page() {
           }))
         }
       />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid content-start gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">
           {FIELDS.map((f) => (
             <div key={f.key}>
               <Label htmlFor={f.key}>{f.label}</Label>

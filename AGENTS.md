@@ -38,3 +38,10 @@ use the editor.
 - Use exclusivamente o repositório majunoagencia-source/blank-canvas para alterações do Criarte Vendas.
 - Registre toda alteração em commits descritivos e sincronize a branch main com o projeto Lovable existente, preservando mudanças concorrentes.
 - Valide build e testes quando possível; confira a sincronização e a prévia do Lovable após cada atualização. Informe qualquer falha ou limitação. Não publique em produção sem autorização.
+
+## Autorizações do proprietário — 30/11/2026
+
+- Continuar pelo código e por commits GitHub na main, sem acionar o agente Lovable.
+- O proprietário autorizou explicitamente alterações não destrutivas diretamente no Supabase conectado, substituindo a exigência acima de encaminhar mudanças de schema ao agente Lovable. Registrar o SQL e as verificações no repositório e no histórico de migrações.
+- O proprietário autorizou o deploy da função commercial-api e, no clique em Gerar com IA, o envio dos campos da ferramenta e nome/segmento/cidade/público/estilo/descrição do negócio ao gateway Lovable. Não enviar senhas, chaves ou dados de pagamento.
+- Preservar o Supabase externo e o histórico Git. A autorização do backend não implica novo publish do frontend de produção nem habilitação de Lovable Cloud.

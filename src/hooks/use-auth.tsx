@@ -1,3 +1,4 @@
+import { ensureProfile } from "@/lib/profile";
 import { setActivityOwner } from "@/lib/activity";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -32,10 +33,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      const { data, error } = await sb.from("profiles").select("*").eq("id", u.id).maybeSingle();
+      const data = await ensureProfile(sb, u);
       if (!mounted.current || version !== request.current || currentUser.current !== u.id) return;
-      if (error) throw error;
-      setProfile((data as Profile | null) ?? null);
+      setProfile(data);
       setProfileError(null);
     } catch {
       if (!mounted.current || version !== request.current || currentUser.current !== u.id) return;

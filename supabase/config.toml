@@ -1,0 +1,4 @@
+[functions.commercial-api]
+# JWTs are checked with auth.getUser(token) before every non-public action.
+# This supports Supabase signing keys, not only legacy HS256 gateway verification.
+verify_jwt = false
