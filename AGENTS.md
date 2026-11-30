@@ -33,3 +33,8 @@ use the editor.
 - Auth/profiles use the user's external Supabase via VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (src/lib/supabase.ts); do not enable Lovable Cloud without user confirmation.
 - Promotion maths lives in src/lib/promo.ts and stays deterministic with tests in src/test/promo.test.ts.
 - Tool texts are deterministic templates (src/lib/templates.ts); no simulated AI.
+
+## Workflow obrigatório
+- Use exclusivamente o repositório majunoagencia-source/blank-canvas para alterações do Criarte Vendas.
+- Registre toda alteração em commits descritivos e sincronize a branch main com o projeto Lovable existente, preservando mudanças concorrentes.
+- Valide build e testes quando possível; confira a sincronização e a prévia do Lovable após cada atualização. Informe qualquer falha ou limitação. Não publique em produção sem autorização.
