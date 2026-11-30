@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Criarte Vendas
+- Preserve React, TypeScript, TanStack Start and Lovable configuration.
+- Portuguese (Brazil), mobile-first, accessible interfaces; brand #AD7286 and #F9E8EE.
+- Never simulate AI, credits, payments or authentication. Validate permissions and credit consumption server-side.
+- Coordinate Supabase schema changes and AI secrets through Lovable as required above.
+- Use deterministic financial calculations; never send private keys to browser or GitHub.
+- Run build and tests before merging; protect main and use descriptive commits.
