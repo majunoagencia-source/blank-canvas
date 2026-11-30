@@ -1,3 +1,4 @@
+import { ProductPicker } from "@/components/criarte/ProductPicker";
 import { CopyBox } from "@/components/criarte/CopyBox";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -35,7 +36,7 @@ function Page() {
     stock: "10",
     plannedUnits: "10",
   });
-  const n = (k: Key) => Number(v[k].replace(",", "."));
+  const n = (k: Key) => (v[k].trim() ? Number(v[k].replace(",", ".")) : Number.NaN);
   const r = calculatePromo({
     cost: n("cost"),
     price: n("price"),
@@ -49,6 +50,16 @@ function Page() {
       <PageTitle
         title="Criador de promoções"
         desc="Contas exatas: você vê na hora se o desconto cabe na sua margem."
+      />
+      <ProductPicker
+        onSelect={(product) =>
+          setV((current) => ({
+            ...current,
+            cost: product.cost?.toString() ?? "",
+            price: product.price?.toString() ?? "",
+            stock: product.stock?.toString() ?? "",
+          }))
+        }
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">

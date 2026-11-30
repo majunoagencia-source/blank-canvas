@@ -22,7 +22,7 @@ Os três planos existentes estão desabilitados, sem preço ou franquia configur
 
 ## Impedimentos e trabalho restante
 
-O Lovable retornou out_of_credits e recusou send_message. O AGENTS.md exige que alterações de banco sejam feitas pelo Lovable. É necessário reabastecer o workspace para prosseguir por esse caminho. Nenhum segredo foi solicitado em chat ou incluído no código.
+O Lovable retornou out_of_credits e recusou send_message. Isso bloqueia apenas a execução do agente Lovable, não o desenvolvimento local nem os commits GitHub. Por orientação do usuário, continuar implementando e validando pelo repositório, sincronizando a main sem acionar o agente Lovable. O AGENTS.md mantém restrições específicas sobre alterações de schema e segredos. Nenhum segredo foi solicitado em chat ou incluído no código.
 
 Ainda faltam: serviço autenticado de IA pelo gateway Lovable, débito/reserva/reembolso atômico e idempotente de créditos, gravação de gerações e uso no servidor, checkout e webhooks verificados, configuração real de preços, autorização administrativa no servidor e painel correspondente. Não conceder ao navegador escrita de créditos/assinaturas nem usar user_metadata para autorização. Não habilitar Lovable Cloud para substituir o Supabase externo.
 
@@ -37,3 +37,11 @@ Autenticação por e-mail ainda precisa de teste ponta a ponta em conta controla
 - Testes adicionais cobrem resposta de perfil após logout, falha de verificação da sessão, isolamento de atividades e armazenamento indisponível/corrompido.
 
 Não foi feito novo deploy de produção. Verificar sincronização/preview do Lovable após o push; o workspace sem créditos pode impedir reconstrução da prévia.
+
+## Continuação pelo GitHub
+
+- Biblioteca de conteúdos extraída em componente isolado por conta, com edição persistida, busca na página, paginação de 20 itens e nova tentativa de carregamento. Escritas verificam se uma linha foi realmente afetada antes de indicar sucesso.
+- Cadastro e edição de produtos na tabela products existente, sem migração. Campos opcionais desconhecidos permanecem nulos; valores inválidos ou fora do limite do banco são rejeitados.
+- Seletor de produtos integra nome, descrição, preço, custo e estoque às quatro ferramentas de texto/cálculo. Fotos continuam no aparelho.
+- Promoções não tratam campo vazio como custo zero.
+- Testes adicionados para validação numérica de produtos, paginação e falha de atualização sem linhas afetadas.

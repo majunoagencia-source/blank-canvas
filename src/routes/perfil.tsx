@@ -1,3 +1,5 @@
+import { ProductCatalog } from "@/components/criarte/ProductCatalog";
+import { SavedLibrary } from "@/components/criarte/SavedLibrary";
 import { useAuthForm } from "@/components/criarte/useAuthForm";
 import { AccountOverview } from "@/components/criarte/AccountOverview";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -16,51 +18,9 @@ export const Route = createFileRoute("/perfil")({
   component: Page,
 });
 
-type SavedContent = {
-  id: string;
-  title: string;
-  tool: string;
-  content: string;
-  created_at: string;
-};
-
 function Page() {
   const { configured, user, profile, profileError, refreshProfile, signOut } = useAuth();
   const { busy, msg, submit } = useAuthForm();
-  const userId = user?.id;
-  const [saved, setSaved] = useState<SavedContent[]>([]);
-  const [savedError, setSavedError] = useState(false);
-  const [savedLoading, setSavedLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    setSaved([]);
-    setExpanded(null);
-    setSavedError(false);
-    setSavedLoading(Boolean(userId));
-    const sb = getSupabase();
-    if (sb && userId) {
-      void (async () => {
-        try {
-          const { data, error } = await sb
-            .from("saved_contents")
-            .select("id,title,tool,content,created_at")
-            .eq("user_id", userId)
-            .order("created_at", { ascending: false })
-            .limit(100);
-          if (error) throw error;
-          if (active) setSaved((data ?? []) as SavedContent[]);
-        } catch {
-          if (active) setSavedError(true);
-        } finally {
-          if (active) setSavedLoading(false);
-        }
-      })();
-    }
-    return () => {
-      active = false;
-    };
-  }, [userId]);
   const [f, setF] = useState({ full_name: "", business_name: "", segment: "", city: "" });
   useEffect(() => {
     if (!profile) {
@@ -159,81 +119,9 @@ function Page() {
           </div>
         </form>
       )}
+      {user && <ProductCatalog key={user.id} userId={user.id} />}
       <AccountOverview />
-      {user && (
-        <section className="mt-8 space-y-4 rounded-2xl border bg-card p-5">
-          <h2 className="font-display text-2xl font-semibold text-primary-deep">
-            Meus conteúdos salvos
-          </h2>
-          {savedLoading ? (
-            <p className="text-sm text-muted-foreground">Carregando conteúdos...</p>
-          ) : savedError ? (
-            <p role="alert" className="text-sm text-destructive">
-              Não foi possível carregar seus conteúdos. Atualize a página para tentar novamente.
-            </p>
-          ) : saved.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Você ainda não salvou nenhum texto.</p>
-          ) : (
-            saved.map((item) => (
-              <article key={item.id} className="space-y-2 rounded-xl border p-4">
-                <p className="text-xs text-muted-foreground">
-                  {item.tool} · {new Date(item.created_at).toLocaleDateString("pt-BR")}
-                </p>
-                <p className="break-words text-sm font-medium">{item.title}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setExpanded(expanded === item.id ? null : item.id)}
-                  >
-                    {expanded === item.id ? "Ocultar" : "Visualizar"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(item.content);
-                        toast.success("Texto copiado!");
-                      } catch {
-                        toast.error("Não foi possível copiar.");
-                      }
-                    }}
-                  >
-                    Copiar
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={async () => {
-                      if (!window.confirm("Excluir este conteúdo salvo?")) return;
-                      const sb = getSupabase();
-                      if (!sb) return;
-                      try {
-                        const { error } = await sb
-                          .from("saved_contents")
-                          .delete()
-                          .eq("id", item.id)
-                          .eq("user_id", user.id);
-                        if (error) throw error;
-                        setSaved((old) => old.filter((s) => s.id !== item.id));
-                        toast.success("Conteúdo excluído.");
-                      } catch {
-                        toast.error("Não foi possível excluir.");
-                      }
-                    }}
-                  >
-                    Excluir
-                  </Button>
-                </div>
-                {expanded === item.id && (
-                  <p className="whitespace-pre-wrap break-words text-sm">{item.content}</p>
-                )}
-              </article>
-            ))
-          )}
-        </section>
-      )}
+      {user && <SavedLibrary key={user.id} userId={user.id} />}
     </AppShell>
   );
 }

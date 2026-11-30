@@ -1,3 +1,4 @@
+import { ProductPicker } from "@/components/criarte/ProductPicker";
 import { CopyBox } from "@/components/criarte/CopyBox";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -30,6 +31,18 @@ function Page() {
       <PageTitle
         title="Preciso vender hoje"
         desc="Responda rápido e receba um passo a passo para hoje."
+      />
+      <ProductPicker
+        onSelect={(product) => {
+          setF((current) => ({
+            ...current,
+            product: product.name,
+            price: product.price?.toString() ?? "",
+            stock: product.stock?.toString() ?? "",
+          }));
+          setPlan([]);
+          setDone([]);
+        }}
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <form
