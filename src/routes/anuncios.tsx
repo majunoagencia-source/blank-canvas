@@ -29,7 +29,7 @@ function Page() {
           <div><Label htmlFor="a3">Preço</Label><Input id="a3" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="Ex.: R$ 35,00" /></div>
           <div><Label htmlFor="a4">Chamada para ação</Label><Input id="a4" value={f.cta} onChange={(e) => setF({ ...f, cta: e.target.value })} placeholder="Ex.: Garanta o seu pelo WhatsApp" /></div>
         </div>
-        <CopyBox text={buildAd(f)} onCopy={() => logActivity("Anúncio", f.product || "anúncio")} />
+        <CopyBox tool="Anúncio" text={buildAd(f)} onCopy={() => logActivity("Anúncio", f.product || "anúncio")} />
       </div>
     </AppShell>
   );
