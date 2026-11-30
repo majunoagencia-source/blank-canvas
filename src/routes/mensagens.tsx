@@ -33,7 +33,7 @@ function Page() {
           <div><Label htmlFor="m3">Valor</Label><Input id="m3" value={v.value} onChange={(e) => setV({ ...v, value: e.target.value })} placeholder="R$ 120,00" /></div>
           <div><Label htmlFor="m4">Data</Label><Input id="m4" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} placeholder="sexta-feira" /></div>
         </div>
-        <CopyBox text={buildMessage(kind, v)} onCopy={() => logActivity("Mensagem", label)} />
+        <CopyBox tool="Mensagem" text={buildMessage(kind, v)} onCopy={() => logActivity("Mensagem", label)} />
       </div>
     </AppShell>
   );
