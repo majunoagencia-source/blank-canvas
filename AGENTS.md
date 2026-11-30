@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Auth/profiles use the user's external Supabase via VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (src/lib/supabase.ts); do not enable Lovable Cloud without user confirmation.
+- Promotion maths lives in src/lib/promo.ts and stays deterministic with tests in src/test/promo.test.ts.
+- Tool texts are deterministic templates (src/lib/templates.ts); no simulated AI.

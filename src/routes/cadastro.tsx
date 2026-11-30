@@ -1,0 +1,36 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { AuthCard, SupabasePending } from "@/components/criarte/AppShell";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { pageHead } from "@/lib/head";
+
+export const Route = createFileRoute("/cadastro")({
+  head: () => pageHead("Criar conta", "Crie sua conta Criarte Vendas."),
+  component: Page,
+});
+
+function Page() {
+  const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <AuthCard title="Criar conta">
+      {!isSupabaseConfigured && <SupabasePending />}
+      <form className="mt-4 space-y-4" onSubmit={async (e) => {
+        e.preventDefault();
+        const sb = getSupabase(); if (!sb) return;
+        const { error } = await sb.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo: window.location.origin + "/perfil", data: { full_name: f.name } } });
+        setMsg(error ? "Não foi possível criar a conta. Verifique os dados." : "Confira seu e-mail para confirmar a conta.");
+      }}>
+        <div><Label htmlFor="n">Nome</Label><Input id="n" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+        <div><Label htmlFor="e">E-mail</Label><Input id="e" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+        <div><Label htmlFor="p">Senha</Label><Input id="p" type="password" minLength={8} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        {msg && <p className="text-sm">{msg}</p>}
+        <Button type="submit" className="w-full" disabled={!isSupabaseConfigured}>Criar conta</Button>
+      </form>
+      <Link to="/entrar" className="mt-4 block text-sm text-primary">Já tenho conta</Link>
+    </AuthCard>
+  );
+}
