@@ -35,6 +35,6 @@ As 11 tabelas originais foram preservadas com RLS. As alterações adicionaram c
 4. Teste de e-mail: validar entrega, confirmação, recuperação, URLs permitidas e expiração em conta controlada.
 5. Teste real de upload/download: o bucket privado e as políticas já foram implantados e testados em SQL; o fluxo Storage HTTP ainda precisa de uma conta real para validação completa.
 
-O desenvolvimento segue por commits GitHub sincronizados ao Lovable. Não houve novo deploy do frontend de produção. A função Supabase foi publicada separadamente com autorização específica.
+O desenvolvimento segue por commits GitHub sincronizados ao Lovable. O proprietário autorizou a publicação do frontend. A versão funcional foi publicada e conferida em https://criarte-vendas.lovable.app, incluindo a seção de IA nos anúncios. A origem pública também foi liberada no backend. A função Supabase foi publicada separadamente com autorização específica.
 
 O catálogo de plugins contém Stripe disponível, mas não instalado/conectado. Foi apresentada a opção de conexão; nenhum processador foi instalado, habilitado ou cobrado automaticamente.

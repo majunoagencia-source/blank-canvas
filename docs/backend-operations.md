@@ -24,7 +24,7 @@ O GET publicado retornou `aiConfigured: false`. O serviço exige `LOVABLE_API_KE
 
 A chamada é feita apenas a https://ai.gateway.lovable.dev/v1/chat/completions. Ela envia os campos da ferramenta e somente nome/segmento/cidade do negócio, público/estilo/descrição comercial. O proprietário autorizou esse envio. O servidor limita os campos e o tamanho do contexto, não envia senhas, chaves nem dados de pagamento e usa timeout de 45 segundos.
 
-`APP_ALLOWED_ORIGINS` permite configurar os endereços exatos do frontend. O padrão inclui a prévia oficial e desenvolvimento local. Uma origem de produção diferente deve ser adicionada explicitamente; não use curingas.
+`APP_ALLOWED_ORIGINS` permite configurar os endereços exatos do frontend. O padrão inclui https://criarte-vendas.lovable.app, a prévia oficial e desenvolvimento local. Uma origem de produção diferente deve ser adicionada explicitamente; não use curingas.
 
 ## Administração e assinaturas
 
@@ -49,4 +49,4 @@ O bucket `criarte-product-images` foi criado privado, limitado a JPEG de até 6 
 
 A migração private_product_image_storage e o SQL consolidado docs/supabase-private-images.sql registram essa mudança. O teste SQL confirmou isolamento por conta e rejeição de upload na pasta de outra conta. Testes unitários verificam caminhos, formatos e reconciliação de metadados antes de remover um upload incompleto. Storage e Postgres não compartilham transação: em falha de rede cuja situação não pode ser confirmada, o arquivo é preservado para evitar perda de dados, podendo exigir futura reconciliação de órfãos.
 
-A versão 3 da função está ACTIVE. Nenhuma chamada real de geração foi executada, pois a verificação de configuração permanece falsa. O script consolidado mantém as definições mais recentes das funções.
+A versão 4 da função está ACTIVE. Nenhuma chamada real de geração foi executada, pois a verificação de configuração permanece falsa. O script consolidado mantém as definições mais recentes das funções.

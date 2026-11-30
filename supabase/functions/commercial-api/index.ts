@@ -13,7 +13,7 @@ import { runGeneration, type Reservation } from "../_shared/generation.ts";
 const env = (name: string) => Deno.env.get(name) ?? "";
 const origins = (
   env("APP_ALLOWED_ORIGINS") ||
-  "https://id-preview--4d9f84b3-528c-4ec0-aa5e-a75bc67b5ceb.lovable.app,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5174"
+  "https://criarte-vendas.lovable.app,https://id-preview--4d9f84b3-528c-4ec0-aa5e-a75bc67b5ceb.lovable.app,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5174"
 )
   .split(",")
   .map((value) => value.trim());

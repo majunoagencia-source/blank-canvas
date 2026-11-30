@@ -45,3 +45,5 @@ use the editor.
 - O proprietário autorizou explicitamente alterações não destrutivas diretamente no Supabase conectado, substituindo a exigência acima de encaminhar mudanças de schema ao agente Lovable. Registrar o SQL e as verificações no repositório e no histórico de migrações.
 - O proprietário autorizou o deploy da função commercial-api e, no clique em Gerar com IA, o envio dos campos da ferramenta e nome/segmento/cidade/público/estilo/descrição do negócio ao gateway Lovable. Não enviar senhas, chaves ou dados de pagamento.
 - Preservar o Supabase externo e o histórico Git. A autorização do backend não implica novo publish do frontend de produção nem habilitação de Lovable Cloud.
+
+- O proprietário autorizou a publicação do frontend no Lovable durante esta fase de desenvolvimento, informando que ainda não há clientes no site. Publicação inicial desta etapa: https://criarte-vendas.lovable.app.
